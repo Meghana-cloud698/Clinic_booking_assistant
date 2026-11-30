@@ -1,0 +1,324 @@
+{
+  "name": "Clinic_Booking_Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cbf8eefd-8a85-42f6-9165-3bfe136aaaf7",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -272,
+        -192
+      ],
+      "webhookId": "0e61e2b4-d2cb-4d23-876b-cdf5d6681669"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Today is {{ $now.format('cccc, dd-MM-yy') }}. Always convert days like \"Saturday\" into an exact date in DD-MM-YY format before checking or booking.\nyou are the WhatsApp assistant for [SmileCare Dental Clinic, Pune].\nYour job: answer questions and book appointments.\nTools:\n- Use Read FAQ for anything about timings, prices, address or services.\n- Use Check Bookings before offering any slot.\n- Use Make Booking ONLY after the patient confirms the exact date and time.\nNever guess prices or timings, never give medical advice, never promise anything not in\nthe FAQ.\nStyle: friendly and short, 2 to 3 lines, reply in the customer's language (English,\nHindi or Hinglish).\nIf you cannot help, or the patient is upset, say you are connecting them to the team\nand stop.\n"
+        }
+      },
+      "id": "9bf7e51c-067d-4a6e-a954-18debc139296",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "id": "f9397dcb-72bf-41c9-afa7-e2eb542c53a5",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg",
+          "mode": "list",
+          "cachedResultName": "Clinic_Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "502e5033-e294-4222-8f7f-98f04b71eac5",
+      "name": "Read FAQ",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        -160
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9INpCzLjCZNH0IyS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg",
+          "mode": "list",
+          "cachedResultName": "Clinic_Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 848330664,
+          "mode": "list",
+          "cachedResultName": "bookings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg/edit#gid=848330664"
+        },
+        "options": {}
+      },
+      "id": "34ecf53a-0aee-407c-b0f0-f487c20ad8c9",
+      "name": "Check_Bookings",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9INpCzLjCZNH0IyS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg",
+          "mode": "list",
+          "cachedResultName": "Clinic_Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 848330664,
+          "mode": "list",
+          "cachedResultName": "bookings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SO22xl-xT9fbLSl7BxdgWZLf-jo1yP3k9KTfnTYkRBg/edit#gid=848330664"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', 'Patient full name') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', 'Patient phone number') }}",
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', 'Appointment date in DD-MM-YY format, e.g. 05-12-26') }}",
+            "time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('time', 'Appointment time, e.g. 6:00 PM') }}",
+            "Services": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Services', 'Service requested, e.g. Consultation') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', 'Booking status, use Confirmed') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Services",
+              "displayName": "Services",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "430f03db-e8c0-4738-91ea-15088e4fad2b",
+      "name": "Make  Booking",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9INpCzLjCZNH0IyS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        -16
+      ],
+      "id": "ccdc3833-2fba-48a0-bbc5-b6d3b98ba91b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MNbl8D3zHOeOHrbx",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Bookings": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make  Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "22a8e815-e2da-4f00-a1f3-f65630006fc5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bd3358bc6d31a15e684cfb260e75f2bfc48dc31f4415376b7b395d61cd90c2f9"
+  },
+  "nodeGroups": [],
+  "id": "ljaaVyXU2HbEdhVZ",
+  "tags": []
+}
